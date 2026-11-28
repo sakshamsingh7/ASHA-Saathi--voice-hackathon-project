@@ -182,3 +182,35 @@ Seeded names, villages and readings are invented. No real patient data. Field de
 - NTEP presumptive TB case definition
 - CBAC / NPCDCS screening thresholds
 - NHM ASHA incentive list
+
+## Deploying to a free host
+
+The repo ships two ways to run:
+
+| File | Purpose |
+|---|---|
+| `docker-compose.yml` | Local / judging: two containers, UI on **3000**, API on **8080** |
+| `Dockerfile` (repo root) | Hosting: **one** container, React built into Spring Boot's static folder, everything on one port |
+
+Most free hosts run a single container, which is what the root `Dockerfile` is for. In production the UI and `/api` share an origin, so no proxy or CORS setup is needed.
+
+### Render (free, no card)
+
+1. Push this repo to GitHub (public).
+2. On render.com: **New → Blueprint**, select the repo. It reads `render.yaml`.
+3. Click apply. First build takes roughly 10 minutes (Maven downloads dependencies).
+4. You get a URL like `https://asha-saathi.onrender.com`.
+
+Free instances sleep after inactivity, so the first visit after a pause takes ~50 seconds to wake. Open the link once before anyone reviews it.
+
+No environment variables are required. `GROK_API_KEY` and `GROQ_API_KEY` are optional and can be left blank.
+
+### Test the hosted build locally first
+
+```bash
+docker build -t asha-saathi .
+docker run -p 8080:8080 asha-saathi
+# open http://localhost:8080
+```
+
+If that works, the host will work.

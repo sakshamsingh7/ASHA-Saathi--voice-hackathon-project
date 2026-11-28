@@ -1,0 +1,17 @@
+# Render Blueprint. In the Render dashboard: New > Blueprint > point at this repo.
+# Everything below runs on the free tier and needs no secrets.
+services:
+  - type: web
+    name: asha-saathi
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASHA_STATE
+        value: MH
+      # Optional. Leave unset and the app runs rules-only and says so on screen.
+      - key: GROK_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
