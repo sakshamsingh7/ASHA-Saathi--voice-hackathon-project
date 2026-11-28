@@ -1,0 +1,100 @@
+{
+  "note": "Guided autopilot for judges. Every step runs through the real backend and database. Sentences are deliberately complete, so nothing is auto-filled or faked.",
+  "steps": [
+    {
+      "id": 1,
+      "type": "visit",
+      "title": "Maternal danger sign",
+      "narration": "ASHA records an antenatal visit by voice. High BP plus two danger signs from the MCP card.",
+      "say": "Aaj Rekha ke ghar gayi, aath mahine ka garbh, BP 160 by 100, sir mein dard aur sujan hai",
+      "language": "hi-IN",
+      "expect": "RED flag fires. Rekha moves onto the high-risk list automatically."
+    },
+    {
+      "id": 2,
+      "type": "visit",
+      "title": "Marathi, same pipeline",
+      "narration": "Devanagari Marathi is romanised on the server and matched against the same rules. No separate model.",
+      "say": "आज सुनीताच्या घरी गेले, सात महिन्यांची गरोदर, बीपी 150 बता 100",
+      "language": "mr-IN",
+      "expect": "Marathi script parses identically and fires the same BP rule."
+    },
+    {
+      "id": 3,
+      "type": "correction",
+      "title": "Spoken correction, same draft",
+      "narration": "She misspeaks the BP, then corrects it out loud. The correction updates the SAME draft, never creating a second visit.",
+      "say": "Kavita ke ghar gayi, teen mahine ka garbh, BP 180 by 110",
+      "correction": "BP 118 by 76 tha",
+      "language": "hi-IN",
+      "expect": "BP replaced, field badged 'corrected', rules re-run on the new numbers so the RED flag disappears."
+    },
+    {
+      "id": 4,
+      "type": "visit",
+      "title": "Newborn danger sign",
+      "narration": "A home-based newborn care visit on day 21.",
+      "say": "Pooja ke bachche ki visit, 21 din ka hai, vajan 2.3 kg, temperature 96 degree, doodh nahi pi raha",
+      "language": "hi-IN",
+      "expect": "Low weight, cold to touch and not feeding fire a RED newborn referral from the HBNC job aid."
+    },
+    {
+      "id": 5,
+      "type": "visit",
+      "title": "Current vs remembered",
+      "narration": "One narration mixing today's facts, the mother's symptom, and a remembered past weight.",
+      "say": "Shobha ke bachche ki visit, 7 din ka hai, vajan 3.1 kg, temperature 98 degree, doodh pee raha hai, lekin maa ko bukhar hai. Pichhli baar wajan 2.4 kilo tha",
+      "language": "hi-IN",
+      "expect": "The mother's fever is held separately from the baby, and the past weight never overwrites today's."
+    },
+    {
+      "id": 6,
+      "type": "visit",
+      "title": "TB screening",
+      "narration": "Beyond maternal care: NTEP presumptive TB screening for an adult.",
+      "say": "Vithal ko do hafte se khansi hai, raat ko paseena aata hai, vajan kam ho raha hai",
+      "language": "hi-IN",
+      "expect": "Two presumptive-TB symptoms trigger a sputum-test referral."
+    },
+    {
+      "id": 7,
+      "type": "visit",
+      "title": "NCD / CBAC screening",
+      "narration": "Adult blood sugar screening under CBAC.",
+      "say": "Shahu ka blood sugar 210 hai",
+      "language": "hi-IN",
+      "expect": "Sugar over 200 fires a RED CBAC referral."
+    },
+    {
+      "id": 8,
+      "type": "visit",
+      "title": "A clean visit",
+      "narration": "Family planning counselling: a normal visit that should NOT raise any alarm.",
+      "say": "Manisha ko antara injection diya aur samjhaya",
+      "language": "hi-IN",
+      "expect": "Saved cleanly with no flag, and still counted for the monthly claim."
+    },
+    {
+      "id": 9,
+      "type": "ask",
+      "title": "Ask your field data",
+      "narration": "She asks a question about her own records.",
+      "question": "Kaunse referrals pending hain?",
+      "expect": "Answered by a real database query, with the supporting records attached."
+    },
+    {
+      "id": 10,
+      "type": "handover",
+      "title": "ANM handover sheet",
+      "narration": "The first referred visit becomes a printable summary for the ANM.",
+      "expect": "Shows measurements, the exact rule that fired, its source and rules version, and what is still missing."
+    },
+    {
+      "id": 11,
+      "type": "report",
+      "title": "Monthly claim sheet",
+      "narration": "Everything recorded above has already been counted for her payment claim.",
+      "expect": "CSV downloads automatically. Only rates confirmed against a state order are totalled in rupees."
+    }
+  ]
+}

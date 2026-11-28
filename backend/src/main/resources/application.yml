@@ -1,0 +1,33 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: asha-saathi
+  datasource:
+    url: jdbc:h2:mem:asha;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+asha:
+  state: ${ASHA_STATE:MH}
+
+grok:
+  api-key: ${GROK_API_KEY:}
+  model: ${GROK_MODEL:grok-2-latest}
+  base-url: ${GROK_BASE_URL:https://api.x.ai/v1/chat/completions}
+
+# Optional higher-accuracy speech-to-text. The app's default speech path is the
+# browser's own Web Speech API and needs none of this.
+groq:
+  api-key: ${GROQ_API_KEY:}
+  stt-model: ${GROQ_STT_MODEL:whisper-large-v3-turbo}
+
+spring.servlet.multipart:
+  max-file-size: 10MB
+  max-request-size: 10MB

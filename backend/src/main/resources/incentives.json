@@ -1,0 +1,16 @@
+{
+  "note": "Rates differ by state and are revised often. Counts are always correct; rupee figures must be confirmed against your state NHM order before you claim.",
+  "state": "MH",
+  "items": [
+    { "code": "HBNC_SET", "label": "Home visits for newborn and mother (set of 6)", "rateInr": 250, "unit": "per completed set", "verified": true, "source": "NHM ASHA incentive list" },
+    { "code": "HBYC_VISIT", "label": "Home visit for young child (3-15 months)", "rateInr": 50, "unit": "per visit", "verified": true, "source": "NHM ASHA incentive list" },
+    { "code": "ANC_VISIT", "label": "Antenatal check-up facilitated", "rateInr": null, "unit": "per visit", "verified": false, "source": "Confirm with state NHM order" },
+    { "code": "HRP_FOLLOWUP", "label": "High-risk pregnancy follow-up visit", "rateInr": null, "unit": "per visit", "verified": false, "source": "Extended PMSMA, confirm rate with state" },
+    { "code": "REFERRAL", "label": "Danger sign detected and referred", "rateInr": null, "unit": "per referral", "verified": false, "source": "Confirm with state NHM order" },
+    { "code": "REGISTRATION", "label": "New pregnancy registered", "rateInr": null, "unit": "per registration", "verified": false, "source": "Confirm with state NHM order" },
+    { "code": "IMMUNIZATION_DOSE", "label": "Child brought for scheduled immunization", "rateInr": null, "unit": "per session", "verified": false, "source": "Often paid as a composite immunization incentive, not per dose. Confirm with state NHM order." },
+    { "code": "TB_PRESUMPTIVE_REFERRAL", "label": "Presumptive TB case identified and referred for testing", "rateInr": null, "unit": "per referral", "verified": false, "source": "NTEP ASHA incentive package. Confirm current rate with district TB office." },
+    { "code": "FP_COUNSELLING", "label": "Family planning counselling or method facilitated", "rateInr": null, "unit": "per case", "verified": false, "source": "Rate depends on method (spacing vs sterilization under PAI). Confirm with state NHM order." },
+    { "code": "NCD_SCREENING", "label": "CBAC / NCD screening of an adult", "rateInr": null, "unit": "per screening", "verified": false, "source": "Confirm with state NPCDCS programme order." }
+  ]
+}
