@@ -50,7 +50,9 @@ public class ClaimService {
 
         List<Map<String, Object>> lines = new ArrayList<>();
         int verifiedTotal = 0;
+        int demoEstimateTotal = 0;
         int unverifiedLines = 0;
+        int demoRate = cfg.path("demoRateInr").asInt(0);
 
         for (JsonNode item : cfg.path("items")) {
             String code = item.path("code").asText();
@@ -68,11 +70,21 @@ public class ClaimService {
                 int amount = rate * count;
                 line.put("rateInr", rate);
                 line.put("amountInr", amount);
+                line.put("demoOnly", false);
                 verifiedTotal += amount;
             } else {
+                // Not a real rate: a flat, obviously-placeholder figure so the
+                // sheet can still show "what a total would look like," with
+                // every field it touches marked demoOnly and kept out of the
+                // real, claimable total.
+                int demoAmount = demoRate * count;
                 line.put("rateInr", null);
                 line.put("amountInr", null);
+                line.put("demoRateInr", demoRate);
+                line.put("demoAmountInr", demoAmount);
+                line.put("demoOnly", true);
                 line.put("note", item.path("source").asText());
+                demoEstimateTotal += demoAmount;
                 unverifiedLines++;
             }
             lines.add(line);
@@ -84,6 +96,8 @@ public class ClaimService {
         out.put("visitsRecorded", inMonth.size());
         out.put("lines", lines);
         out.put("verifiedTotalInr", verifiedTotal);
+        out.put("demoEstimateTotalInr", demoEstimateTotal);
+        out.put("demoNote", cfg.path("demoNote").asText());
         out.put("linesNeedingRateCheck", unverifiedLines);
         out.put("note", cfg.path("note").asText());
         return out;
@@ -93,19 +107,25 @@ public class ClaimService {
         Map<String, Object> sheet = monthlySheet(month);
         StringBuilder b = new StringBuilder();
         b.append("ASHA claim sheet,").append(month).append("\n");
-        b.append("Activity,Count,Rate (INR),Amount (INR),Rate confirmed\n");
+        b.append("Activity,Count,Rate (INR),Amount (INR),Rate confirmed,Demo price only (NOT real)\n");
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> lines = (List<Map<String, Object>>) sheet.get("lines");
         for (Map<String, Object> line : lines) {
+            boolean demoOnly = Boolean.TRUE.equals(line.get("demoOnly"));
             b.append(escape(String.valueOf(line.get("label")))).append(',')
                     .append(line.get("count")).append(',')
                     .append(line.get("rateInr") == null ? "" : line.get("rateInr")).append(',')
                     .append(line.get("amountInr") == null ? "" : line.get("amountInr")).append(',')
                     .append(Boolean.TRUE.equals(line.get("rateVerified")) ? "yes" : "check state order")
+                    .append(',')
+                    .append(demoOnly ? ("DEMO ONLY: Rs " + line.get("demoAmountInr") + " -- not a real rate") : "")
                     .append('\n');
         }
-        b.append("Total of confirmed rates,,,").append(sheet.get("verifiedTotalInr")).append(",\n");
+        b.append("Total of CONFIRMED rates (real, claimable),,,").append(sheet.get("verifiedTotalInr")).append(",,\n");
+        b.append("Total of DEMO-ONLY estimate (NOT real -- illustration only),,,,,")
+                .append(sheet.get("demoEstimateTotalInr")).append('\n');
         b.append("\nNote,").append(escape(String.valueOf(sheet.get("note")))).append('\n');
+        b.append("Demo price warning,").append(escape(String.valueOf(sheet.get("demoNote")))).append('\n');
         return b.toString();
     }
 

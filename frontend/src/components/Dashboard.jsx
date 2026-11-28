@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Mic, AlertTriangle, ClipboardCheck, Syringe, Search } from 'lucide-react'
+import { Mic, AlertTriangle, ClipboardCheck, Syringe, Search, Users } from 'lucide-react'
 import { api } from '../api.js'
 
 function timeOfDayHindi() {
@@ -16,6 +16,7 @@ export default function Dashboard({ refreshKey, onStartVisit, onOpenTab, onOpenH
   const [audit, setAudit] = useState([])
   const [search, setSearch] = useState('')
   const [beneficiaries, setBeneficiaries] = useState([])
+  const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
     api.due().then(setDue).catch(() => setDue([]))
@@ -36,6 +37,11 @@ export default function Dashboard({ refreshKey, onStartVisit, onOpenTab, onOpenH
   const matches = search.trim().length >= 2
     ? beneficiaries.filter((b) => b.name?.toLowerCase().includes(search.trim().toLowerCase()))
     : []
+
+  // Newest-created first, so anyone added by voice today (a fresh
+  // registration) surfaces at the top rather than being buried among the
+  // 14 seeded demo names.
+  const allSorted = [...beneficiaries].sort((a, b) => (b.createdOn ?? '').localeCompare(a.createdOn ?? ''))
 
   return (
     <>
@@ -82,6 +88,28 @@ export default function Dashboard({ refreshKey, onStartVisit, onOpenTab, onOpenH
                 <div className="grow">
                   <div className="who">{b.name}</div>
                   <div className="meta">{b.type} · {b.village ?? 'gaon darj nahi'}</div>
+                </div>
+                <button className="chip" onClick={() => onOpenHistory(b.id)}>History</button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <button className="chip" style={{ marginTop: 10 }} onClick={() => setShowAll((v) => !v)}>
+          <Users size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+          {showAll ? 'Chhupayiye' : `Sabhi ${beneficiaries.length} dekhiye (seeded + naye)`}
+        </button>
+
+        {showAll && (
+          <ul className="listing" style={{ marginTop: 8 }}>
+            {allSorted.map((b) => (
+              <li key={b.id}>
+                <div className="grow">
+                  <div className="who">
+                    {b.name}
+                    {b.createdOn === today && <span className="tag risk" style={{ marginLeft: 6 }}>Naya</span>}
+                  </div>
+                  <div className="meta">{b.type} · {b.village ?? 'gaon darj nahi'} · {b.createdOn}</div>
                 </div>
                 <button className="chip" onClick={() => onOpenHistory(b.id)}>History</button>
               </li>

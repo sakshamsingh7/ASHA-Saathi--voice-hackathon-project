@@ -95,7 +95,9 @@ public class VoiceParser {
         ACTIONS.put("fp_counselled", new String[]{"pariwar niyojan", "family planning samjhaya", "family planning counsel", "kutumb niyojan"});
 
         // --- immunization given today ---
-        ACTIONS.put("dose_given", new String[]{"teeka laga", "teeka diya", "vaccine diya", "lasikaran kiya", "bcg diya", "opv diya", "penta diya", "dose diya"});
+        ACTIONS.put("dose_given", new String[]{"teeka laga", "teeka diya", "teeka hona", "teeka lagwana",
+                "teeka lagana", "tika hona", "tika lagwana", "vaccine diya", "lasikaran kiya",
+                "bcg diya", "opv diya", "penta diya", "dose diya"});
 
         String[] hi = {"shunya", "ek", "do", "teen", "tin", "char", "paanch", "panch", "pach",
                 "chhe", "chah", "sahaa", "saat", "sata", "aath", "atha", "nau", "nava", "das", "daha",
@@ -350,8 +352,13 @@ public class VoiceParser {
             return "FP";
         if (containsAny(t, "sugar", "madhumeh", "diabetes", "cbac", "ncd screening", "blood sugar"))
             return "NCD";
-        if (containsAny(t, "teeka laga", "teeka diya", "immunization", "lasikaran", "vaccine diya",
-                "bcg diya", "opv diya", "penta diya"))
+        // "teeka" / "tika" on its own is kept as a strong, near-unambiguous
+        // cue (not just "teeka laga"/"teeka diya"), because real sentences
+        // phrase it many ways: "teeka hona hai", "teeka lagwana hai", "teeka
+        // lagana hai aaj", "tika lagvana hai". Checking the bare word only
+        // here, after ANC/HBNC/HBYC/TB/FP/NCD have already had first claim,
+        // is safe -- none of those use "teeka" as a cue.
+        if (containsAny(t, "teeka", "tika", "immunization", "lasikaran", "vaccine"))
             return "IMMUNIZATION";
         return "UNKNOWN";
     }

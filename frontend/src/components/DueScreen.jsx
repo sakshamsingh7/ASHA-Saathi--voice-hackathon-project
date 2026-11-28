@@ -1,16 +1,41 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 
+const SAMPLE_QUESTIONS = [
+  'Kiske ghar jaana hai?',
+  'Kitni high risk hain?',
+  'Kaunse referrals pending hain?',
+  'Rekha ka BP kitna tha?'
+]
+
 export default function DueScreen({ refreshKey }) {
   const [items, setItems] = useState(null)
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [hint, setHint] = useState(null)
 
   useEffect(() => { api.due().then(setItems).catch(() => setItems([])) }, [refreshKey])
 
-  const ask = async () => {
-    if (!question.trim()) return
-    setAnswer(await api.ask(question))
+  // The placeholder text sits in the box looking exactly like a typed
+  // question. Pressing "Poochhiye" on an empty box used to return silently --
+  // which looks indistinguishable from the feature being broken. It now says
+  // so, instead of doing nothing.
+  const ask = async (value) => {
+    const q = (value ?? question).trim()
+    if (!q) {
+      setHint('Pehle koi sawaal likhiye ya neeche se chuniye.')
+      return
+    }
+    setHint(null)
+    setBusy(true)
+    try {
+      setAnswer(await api.ask(q))
+    } catch {
+      setHint('Server se jawab nahi mila. Dobara koshish kijiye.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (!items) return <p className="empty">Suchi aa rahi hai…</p>
@@ -54,11 +79,29 @@ export default function DueScreen({ refreshKey }) {
             className="grow"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Kiske ghar jaana hai? Kitni high risk hain?"
+            onKeyDown={(e) => { if (e.key === 'Enter') ask() }}
+            placeholder="Yahan likhiye, jaise: Kitni high risk hain?"
           />
-          <button className="action" onClick={ask}>Poochhiye</button>
+          <button className="action" onClick={() => ask()} disabled={busy}>
+            {busy ? '...' : 'Poochhiye'}
+          </button>
         </div>
-        {answer && <p style={{ marginTop: 10 }}>{answer.answer}</p>}
+        <div className="row wrap" style={{ marginTop: 8 }}>
+          {SAMPLE_QUESTIONS.map((q) => (
+            <button key={q} className="chip" onClick={() => { setQuestion(q); ask(q) }}>{q}</button>
+          ))}
+        </div>
+        {hint && <p className="note" style={{ color: 'var(--stamp)' }}>{hint}</p>}
+        {answer && (
+          <div className="banner teal" style={{ marginTop: 10 }}>
+            {answer.answer}
+            {Array.isArray(answer.records) && (
+              <div className="note" style={{ marginTop: 4 }}>
+                {answer.records.length} supporting record(s) mile.
+              </div>
+            )}
+          </div>
+        )}
         <p className="note">Jawab sirf darj records se banta hai. Jo darj nahi, uska jawab nahi.</p>
       </div>
     </>

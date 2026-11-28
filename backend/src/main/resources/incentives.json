@@ -1,6 +1,8 @@
 {
   "note": "Rates differ by state and are revised often. Counts are always correct; rupee figures must be confirmed against your state NHM order before you claim.",
   "state": "MH",
+  "demoRateInr": 100,
+  "demoNote": "DEMO PRICE ONLY -- NOT a real rate. Shown purely to illustrate what a total would look like once a real state rate is confirmed. Never use this figure for an actual claim.",
   "items": [
     { "code": "HBNC_SET", "label": "Home visits for newborn and mother (set of 6)", "rateInr": 250, "unit": "per completed set", "verified": true, "source": "NHM ASHA incentive list" },
     { "code": "HBYC_VISIT", "label": "Home visit for young child (3-15 months)", "rateInr": 50, "unit": "per visit", "verified": true, "source": "NHM ASHA incentive list" },

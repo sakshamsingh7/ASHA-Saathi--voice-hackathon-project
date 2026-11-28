@@ -41,6 +41,9 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
   const recognition = useRef(null)
   const pending = useRef(null) // the draft a spoken "haan" would save
   const timerRef = useRef(null)
+  const accumulated = useRef('')     // final speech segments heard so far, this round
+  const silenceTimer = useRef(null)  // resets on every result; fires = "she's really done"
+  const finalized = useRef(false)    // guards against finishing twice (manual stop + onend)
 
   useEffect(() => {
     if (listening) {
@@ -52,6 +55,19 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
     return () => clearInterval(timerRef.current)
   }, [listening])
 
+  // How long to wait, after speech stops, before treating the sentence as
+  // finished. Chrome's own SpeechRecognition cuts off almost instantly on any
+  // brief pause when run in its default (non-continuous) mode -- a half-
+  // second breath mid-sentence was enough to end it. continuous:true stops
+  // that auto-cutoff; this timer then decides what "done talking" actually
+  // means, reset on every new word heard.
+  const SILENCE_GRACE_MS = 2200
+
+  const clearSilenceTimer = () => {
+    if (silenceTimer.current) clearTimeout(silenceTimer.current)
+    silenceTimer.current = null
+  }
+
   /** One round of listening. In correction mode the transcript is a fix, not a new visit. */
   const listen = (forCorrection = false) => {
     const Recog = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -61,10 +77,23 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
     }
     const r = new Recog()
     r.lang = lang
-    r.interimResults = false
+    r.continuous = true
+    r.interimResults = true
     r.maxAlternatives = 1
-    r.onresult = (e) => {
-      const heard = e.results[0][0].transcript
+    accumulated.current = ''
+    finalized.current = false
+
+    const finish = () => {
+      if (finalized.current) return
+      finalized.current = true
+      clearSilenceTimer()
+      const heard = accumulated.current.trim()
+      try { r.stop() } catch { /* already stopped */ }
+      if (!heard) {
+        setListening(false)
+        setMessage('Kuch sunai nahi diya. Dobara boliye ya likh dijiye.')
+        return
+      }
       if (forCorrection) {
         submitCorrection(heard)
       } else {
@@ -72,7 +101,26 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
         submit(heard)
       }
     }
+
+    r.onresult = (e) => {
+      let finalChunk = ''
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalChunk += e.results[i][0].transcript
+      }
+      if (finalChunk) accumulated.current = (accumulated.current + ' ' + finalChunk).trim()
+      // Any sound at all -- interim or final -- means she's still talking,
+      // so push the "are you done" clock back out.
+      clearSilenceTimer()
+      silenceTimer.current = setTimeout(finish, SILENCE_GRACE_MS)
+    }
     r.onerror = (e) => {
+      if (e.error === 'no-speech') {
+        // Not a real error -- just means nothing was heard yet. Keep the mic
+        // open rather than treating a quiet moment as a failure.
+        return
+      }
+      finalized.current = true
+      clearSilenceTimer()
       setListening(false)
       setCorrectionMode(false)
       setMessage(
@@ -81,7 +129,13 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
           : 'Mic se awaaz nahi aayi. Dobara dabaiye ya likh dijiye.'
       )
     }
-    r.onend = () => setListening(false)
+    r.onend = () => {
+      setListening(false)
+      // Browsers sometimes end the session on their own (long total silence,
+      // tab backgrounded). Whatever was heard up to that point still counts.
+      if (!finalized.current) finish()
+    }
+
     recognition.current = r
     setMessage(null)
     setListening(true)
@@ -89,8 +143,15 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
   }
 
   const stopListening = () => {
+    clearSilenceTimer()
+    finalized.current = true
+    const heard = accumulated.current.trim()
     recognition.current?.stop()
     setListening(false)
+    if (heard) {
+      if (correctionMode) submitCorrection(heard)
+      else { setText(heard); submit(heard) }
+    }
   }
 
   /** Reads the record back, then listens for her yes or no without a tap. */

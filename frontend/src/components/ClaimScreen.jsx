@@ -30,21 +30,43 @@ export default function ClaimScreen({ refreshKey }) {
               <tr key={l.code}>
                 <td>
                   {l.label}
-                  {!l.rateVerified && <div className="note">Rate state order se milayein</div>}
+                  {l.demoOnly && (
+                    <div className="note" style={{ color: 'var(--amber)', fontWeight: 700 }}>
+                      DEMO PRICE — sahi rate nahi hai, sirf dikhane ke liye
+                    </div>
+                  )}
                 </td>
                 <td className="num">{l.count}</td>
-                <td className="num">{l.rateInr ?? '—'}</td>
-                <td className="num">{l.amountInr ?? '—'}</td>
+                <td className="num">
+                  {l.demoOnly ? <span style={{ color: 'var(--amber)' }}>₹{l.demoRateInr} (demo)</span> : (l.rateInr ?? '—')}
+                </td>
+                <td className="num">
+                  {l.demoOnly ? <span style={{ color: 'var(--amber)' }}>₹{l.demoAmountInr} (demo)</span> : (l.amountInr ?? '—')}
+                </td>
               </tr>
             ))}
             <tr>
-              <td><strong>Confirmed rate ka jod</strong></td>
+              <td><strong>Confirmed rate ka jod (asli, claim ke layak)</strong></td>
               <td className="num"></td>
               <td className="num"></td>
-              <td className="num"><strong>₹{sheet.verifiedTotalInr}</strong></td>
+              <td className="num"><strong style={{ color: 'var(--teal)' }}>₹{sheet.verifiedTotalInr}</strong></td>
             </tr>
+            {sheet.demoEstimateTotalInr > 0 && (
+              <tr>
+                <td><strong>Demo-price ka jod (NOT real, sirf andaza)</strong></td>
+                <td className="num"></td>
+                <td className="num"></td>
+                <td className="num"><strong style={{ color: 'var(--amber)' }}>₹{sheet.demoEstimateTotalInr}</strong></td>
+              </tr>
+            )}
           </tbody>
         </table>
+      )}
+
+      {sheet.demoEstimateTotalInr > 0 && (
+        <div className="banner" style={{ borderColor: 'var(--amber)' }}>
+          <strong>DEMO PRICE ONLY.</strong> {sheet.demoNote}
+        </div>
       )}
 
       {sheet.linesNeedingRateCheck > 0 && (

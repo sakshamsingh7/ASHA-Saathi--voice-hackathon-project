@@ -44,14 +44,23 @@ public class ApiController {
     private final VisitRepository visits;
     private final AuditRepository audit;
     private final SeedData seedData;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper;
 
+    /**
+     * mapper is Spring's own managed ObjectMapper bean, not a bare `new
+     * ObjectMapper()`. That distinction matters: Draft has a LocalDate field
+     * (visitDate), and a plain ObjectMapper has no java.time support
+     * registered, so convertValue(..., Draft.class) throws immediately.
+     * Spring's bean has JavaTimeModule registered because jackson-datatype-
+     * jsr310 ships with spring-boot-starter-json. This was the exact cause of
+     * every "Correction apply nahi hui" failure.
+     */
     public ApiController(VoiceParser parser, ExtractionService extraction, VisitService visitService,
                          ScheduleService schedule, ClaimService claims, RulesEngine rules,
                          HistoryService history, HandoverService handover, QueryService query,
                          SpeechToTextService speechToText,
                          BeneficiaryRepository beneficiaries, VisitRepository visits,
-                         AuditRepository audit, SeedData seedData) {
+                         AuditRepository audit, SeedData seedData, ObjectMapper mapper) {
         this.parser = parser;
         this.extraction = extraction;
         this.visitService = visitService;
@@ -66,6 +75,7 @@ public class ApiController {
         this.visits = visits;
         this.audit = audit;
         this.seedData = seedData;
+        this.mapper = mapper;
     }
 
     @GetMapping("/health")
