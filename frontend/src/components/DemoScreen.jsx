@@ -187,7 +187,7 @@ export default function DemoScreen({ config, onReset, onSaved, onClose }) {
         </div>
         {!config?.grokEnabled && (
           <p className="note" style={{ marginTop: 8 }}>
-            Yeh poora demo bina kisi API key ke chal raha hai.
+            Yeh demo deterministic rules ke saath bina AI key ke bhi chalta hai.
           </p>
         )}
       </div>

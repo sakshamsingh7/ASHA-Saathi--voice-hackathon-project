@@ -70,8 +70,8 @@ export default function App() {
       {config && !drill && !showDemo && (
         <div className={`banner ${config.grokEnabled ? 'grok' : ''}`}>
           {config.grokEnabled
-            ? 'Grok AI fallback on: khali jagah bharne ke liye. Danger flags hamesha fixed rules se aate hain, AI se nahi.'
-            : 'Grok key set nahi hai. Poora app phir bhi chalta hai: parsing aur danger-sign rules server par hi chalte hain.'}
+            ? 'Groq AI extraction on: GPT OSS fills uncertain or missing fields. Danger flags still come only from fixed clinical rules.'
+            : 'Groq AI key set nahi hai. Rule-based extraction aur danger-sign checks phir bhi available hain.'}
         </div>
       )}
 

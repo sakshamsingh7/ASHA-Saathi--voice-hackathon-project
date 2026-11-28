@@ -47,7 +47,7 @@ public class Draft {
     public double confidence;
     public String readBack;
     public boolean edited;
-    /** True once Grok filled in a gap the rules left blank. Shown on screen, never hidden. */
+    /** True once Groq LLM filled in a gap the rules left blank. Shown on screen, never hidden. */
     public boolean grokUsed;
 
     /**

@@ -84,8 +84,8 @@ If nothing is recorded, it says so rather than inventing a number.
 
 | Variable | Purpose | Without it |
 |---|---|---|
-| `GROK_API_KEY` | Fills fields the rules left blank on unusual sentences | App runs rules-only, banner says so |
-| `GROK_MODEL` | Default `grok-2-latest` | — |
+| `GROQ_API_KEY` | Fills fields the rules left blank on unusual sentences | App runs rules-only, banner says so |
+| `LLM_MODEL` | Default `openai/gpt-oss-20b` | — |
 | `GROQ_API_KEY` | Groq Whisper cloud transcription | Browser Web Speech API is used (the default path) |
 | `GROQ_STT_MODEL` | Default `whisper-large-v3-turbo` | — |
 | `ASHA_STATE` | Picks incentive rate config, default `MH` | — |
@@ -156,14 +156,14 @@ Everything above. All nine demo steps.
 
 ## What needs a key
 
-- Grok gap-filling on unusual sentences (`GROK_API_KEY`) — the "AI se madad lijiye" button
+- Groq GPT OSS gap-filling on uncertain sentences (`GROQ_API_KEY`) — the "AI se madad lijiye" button
 - Cloud Whisper transcription (`GROQ_API_KEY`) — not required; browser STT is the default
 
 ## Known limitations (stated plainly)
 
 - **Not offline.** Browser speech recognition sends audio to the browser vendor's cloud service. Neither speech path runs on the phone. The app does not claim offline capability; H2 is in-memory and resets on restart.
 - **The waveform is a listening indicator**, a CSS animation tied to recording state — not real microphone amplitude.
-- **The Groq Whisper path is wired but unexercised.** It was written without network access to test against the live API; verify before relying on it.
+- **The Groq Whisper and GPT OSS paths require a live API-key test after deployment.** It was written without network access to test against the live API; verify before relying on it.
 - **Subject attribution is a heuristic**, catching explicit markers like "maa ko" / "bachche ko". It is not a full semantic parser and subtler phrasing can still be misattributed.
 - **Build not executed here.** This was developed without a JVM, npm registry or network, so `mvn package` and `npm run build` have not been run. Logic was verified by hand-review plus Python replicas of the parsing and rules code. **Run the first build yourself.**
 - **No automated test suite yet.** Unit/integration tests are the next priority.
@@ -203,7 +203,7 @@ Most free hosts run a single container, which is what the root `Dockerfile` is f
 
 Free instances sleep after inactivity, so the first visit after a pause takes ~50 seconds to wake. Open the link once before anyone reviews it.
 
-No environment variables are required. `GROK_API_KEY` and `GROQ_API_KEY` are optional and can be left blank.
+No environment variables are required. `GROQ_API_KEY` is optional and can be left blank.
 
 ### Test the hosted build locally first
 

@@ -17,17 +17,16 @@ spring:
 asha:
   state: ${ASHA_STATE:MH}
 
-grok:
-  api-key: ${GROK_API_KEY:}
-  model: ${GROK_MODEL:grok-2-latest}
-  base-url: ${GROK_BASE_URL:https://api.x.ai/v1/chat/completions}
+# Optional Groq chat-completions model for structured extraction gap-filling.
+# The same GROQ_API_KEY is shared with the Whisper transcription service.
+groq:
+  api-key: ${GROQ_API_KEY:}
+  llm-model: ${LLM_MODEL:openai/gpt-oss-20b}
+  llm-base-url: ${GROQ_LLM_BASE_URL:https://api.groq.com/openai/v1/chat/completions}
+  stt-model: ${GROQ_STT_MODEL:whisper-large-v3-turbo}
 
 # Optional higher-accuracy speech-to-text. The app's default speech path is the
 # browser's own Web Speech API and needs none of this.
-groq:
-  api-key: ${GROQ_API_KEY:}
-  stt-model: ${GROQ_STT_MODEL:whisper-large-v3-turbo}
-
 spring.servlet.multipart:
   max-file-size: 10MB
   max-request-size: 10MB

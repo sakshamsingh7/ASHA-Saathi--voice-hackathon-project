@@ -10,8 +10,10 @@ services:
     envVars:
       - key: ASHA_STATE
         value: MH
-      # Optional. Leave unset and the app runs rules-only and says so on screen.
-      - key: GROK_API_KEY
-        sync: false
+      # Optional. One Groq key enables Whisper STT and GPT OSS extraction.
       - key: GROQ_API_KEY
         sync: false
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_STT_MODEL
+        value: whisper-large-v3-turbo

@@ -199,7 +199,7 @@ public class VisitService {
         if (d.hb != null) s.append(", Hb ").append(d.hb);
         if (d.sugar != null) s.append(", sugar ").append(d.sugar);
         if (!d.symptoms.isEmpty()) s.append(", lakshan: ").append(String.join(", ", d.symptoms));
-        if (d.grokUsed) s.append(", kuch jagah Grok AI ne bhari hai");
+        if (d.grokUsed) s.append(", kuch jagah Groq AI ne bhari hai");
         s.append(". Sahi hai?");
         return s.toString();
     }

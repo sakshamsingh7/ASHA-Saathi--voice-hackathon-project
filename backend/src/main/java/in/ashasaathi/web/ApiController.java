@@ -87,12 +87,14 @@ public class ApiController {
         return m;
     }
 
-    /** A lightweight status strip the frontend can poll: backend, Grok, speech-to-text, demo. */
+    /** A lightweight status strip the frontend can poll: backend, Groq LLM, speech-to-text, demo. */
     @GetMapping("/status")
     public Map<String, Object> status() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("backendUp", true);
         m.put("grokEnabled", extraction.grokAvailable());
+        m.put("llmEnabled", extraction.grokAvailable());
+        m.put("llmProvider", extraction.grokAvailable() ? "Groq GPT OSS" : "rules-only");
         m.put("cloudSpeechEnabled", speechToText.enabled());
         m.put("speechProvider", speechToText.provider());
         m.put("demoMode", true);
@@ -106,7 +108,10 @@ public class ApiController {
         m.put("rulesVersion", rules.version());
         m.put("disclaimer", rules.disclaimer());
         m.put("grokEnabled", extraction.grokAvailable());
+        m.put("llmEnabled", extraction.grokAvailable());
+        m.put("llmProvider", extraction.grokAvailable() ? "Groq GPT OSS" : "rules-only");
         m.put("grokStatus", extraction.grokStatus());
+        m.put("llmStatus", extraction.grokStatus());
         m.put("cloudSpeechEnabled", speechToText.enabled());
         m.put("speechProvider", speechToText.provider());
         m.put("schedule", schedule.config());
@@ -115,7 +120,7 @@ public class ApiController {
         return m;
     }
 
-    /** Step 1: hear the sentence. Rules run first; Grok only fills gaps, and only if asked or confidence is low. */
+    /** Step 1: hear the sentence. Rules run first; Groq LLM only fills gaps, and only if asked or confidence is low. */
     @PostMapping("/parse")
     public Draft parse(@RequestBody Map<String, Object> body) {
         String text = (String) body.get("text");

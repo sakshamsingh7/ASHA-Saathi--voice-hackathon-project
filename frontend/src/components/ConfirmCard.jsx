@@ -59,7 +59,7 @@ export default function ConfirmCard({ draft, disclaimer, onSpeak, onRecheck, onC
       <h2>Yeh sahi hai?</h2>
       {d.grokUsed && (
         <div className="flag INFO">
-          <strong>Kuch jagah Grok AI ne bhari hai</strong>
+          <strong>Kuch jagah Groq AI ne bhari hai</strong>
           <small>Danger flags hamesha fixed rules se aate hain, AI se nahi. Jaanch kar lijiye.</small>
         </div>
       )}

@@ -115,12 +115,12 @@ public class VoiceParser {
         for (int i = 0; i < en.length; i++) WORD_NUMBERS.put(en[i], i + 1);
     }
 
-    /** The only symptom codes the rules engine understands. Grok output is filtered against this. */
+    /** The only symptom codes the rules engine understands. Groq LLM output is filtered against this. */
     public static Set<String> knownSymptomCodes() {
         return SYMPTOMS.keySet();
     }
 
-    /** The only action codes used for claim tallying. Grok output is filtered against this. */
+    /** The only action codes used for claim tallying. Groq LLM output is filtered against this. */
     public static Set<String> knownActionCodes() {
         return ACTIONS.keySet();
     }
@@ -224,7 +224,7 @@ public class VoiceParser {
 
     /**
      * Applies a spoken correction to an already-open draft instead of starting
-     * a second, nameless visit. Unlike the Grok gap-filler, a correction is
+     * a second, nameless visit. Unlike the Groq LLM gap-filler, a correction is
      * allowed to OVERWRITE a field -- she just said the earlier value is wrong.
      * Every change is logged in {@code notes} and tagged "correction" in
      * {@code fieldSource}, never applied silently.

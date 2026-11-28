@@ -12,7 +12,7 @@ export default function StatusStrip({ status, apiError, onRetry }) {
       </span>
       <span className="status-chip" data-ok={status?.grokEnabled ? 'true' : 'partial'}>
         <Sparkles size={12} />
-        {status?.grokEnabled ? 'Grok AI on' : 'Grok AI off (sab kuch phir bhi chalta hai)'}
+        {status?.grokEnabled ? 'Groq LLM on' : 'Groq LLM off (rules-only fallback)'}
       </span>
       <span className="status-chip" data-ok={speechAvailable ? 'true' : 'partial'}>
         <Mic size={12} />

@@ -307,8 +307,8 @@ export default function SpeakScreen({ config, onSaved, initialPrompt }) {
           disabled={!config?.grokEnabled}
           onClick={() => setAiMode((v) => !v)}
           title={config?.grokEnabled
-            ? 'AI mode: har sentence AI se padha jayega. Danger flags phir bhi fixed rules se.'
-            : 'GROK_API_KEY set nahi hai, isliye AI mode band hai.'}
+            ? 'AI mode: har sentence Groq GPT OSS se extract hoga. Danger flags phir bhi fixed rules se.'
+            : 'GROQ_API_KEY set nahi hai, isliye AI mode band hai.'}
         >
           {config?.grokEnabled
             ? (aiMode ? 'AI mode ON — khulkar boliye' : 'AI mode OFF — sirf rules')

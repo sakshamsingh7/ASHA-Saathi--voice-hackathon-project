@@ -13,12 +13,12 @@ import java.util.Set;
  * The gatekeeper between {@link GrokAssist} and a {@link Draft}.
  *
  * Three rules, enforced here rather than trusted to the prompt:
- *   1. Grok only fills a field that is still null. It never overwrites
+ *   1. Groq LLM only fills a field that is still null. It never overwrites
  *      anything the deterministic parser already read from the sentence.
  *   2. Every symptom or action code coming back is checked against the
  *      parser's own vocabulary. An unrecognised code is dropped silently
  *      rather than stored, so it can never reach the rules engine.
- *   3. Grok is only consulted when the rule-based confidence is low, or
+ *   3. Groq LLM is only consulted when the rule-based confidence is low, or
  *      when the person explicitly asks for AI help. It is always visible
  *      on screen afterwards ({@code d.grokUsed}), never silent.
  */
@@ -43,14 +43,14 @@ public class ExtractionService {
         return grok.status();
     }
 
-    /** Fills gaps in place. Safe to call even when Grok is off: it is then a no-op. */
-    public void enhance(Draft d, boolean forceGrok) {
+    /** Fills gaps in place. Safe to call even when Groq LLM is off: it is then a no-op. */
+    public void enhance(Draft d, boolean forceGroq) {
         if (!grok.enabled()) return;
-        if (!forceGrok && d.confidence >= LOW_CONFIDENCE) return;
+        if (!forceGroq && d.confidence >= LOW_CONFIDENCE) return;
 
         Optional<ObjectNode> result = grok.extract(d.rawText, d.language);
         if (result.isEmpty()) {
-            d.notes.add("Grok se jawab nahi mila, sirf on-device rules ka result dikha rahe hain.");
+            d.notes.add("Groq LLM se jawab nahi mila, sirf on-device rules ka result dikha rahe hain.");
             return;
         }
 
@@ -59,8 +59,8 @@ public class ExtractionService {
 
         if (d.beneficiaryName == null && j.hasNonNull("beneficiaryName")) {
             d.beneficiaryName = j.get("beneficiaryName").asText();
-            d.matchedBy = "grok";
-            d.fieldSource.put("beneficiaryName", "grok");
+            d.matchedBy = "groq";
+            d.fieldSource.put("beneficiaryName", "groq");
             filledAnything = true;
         }
         if ("UNKNOWN".equals(d.intent) && j.hasNonNull("intent")) {
@@ -85,7 +85,7 @@ public class ExtractionService {
         if (filledAnything) {
             d.grokUsed = true;
             d.confidence = Math.min(0.9, d.confidence + 0.15);
-            d.notes.add("Kuch khali jagah Grok AI ne bhari hai (neeche underline). Save karne se pehle jaanch lijiye.");
+            d.notes.add("Kuch khali jagah Groq AI ne bhari hai (neeche underline). Save karne se pehle jaanch lijiye.");
             d.questions.removeIf(q -> q.startsWith("Kiska record") && d.beneficiaryName != null);
         }
     }
@@ -94,11 +94,19 @@ public class ExtractionService {
         if (!j.hasNonNull(field)) return false;
         try {
             int value = j.get(field).asInt();
+            boolean inRange = switch (field) {
+                case "pregnancyMonth" -> value >= 1 && value <= 10;
+                case "scheduleDay" -> value >= 0 && value <= 365;
+                case "bpSys" -> value >= 40 && value <= 300;
+                case "bpDia" -> value >= 20 && value <= 200;
+                default -> false;
+            };
+            if (!inRange) return false;
             switch (field) {
-                case "pregnancyMonth" -> { if (d.pregnancyMonth == null) { d.pregnancyMonth = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "scheduleDay" -> { if (d.scheduleDay == null) { d.scheduleDay = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "bpSys" -> { if (d.bpSys == null) { d.bpSys = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "bpDia" -> { if (d.bpDia == null) { d.bpDia = value; d.fieldSource.put(field, "grok"); return true; } }
+                case "pregnancyMonth" -> { if (d.pregnancyMonth == null) { d.pregnancyMonth = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "scheduleDay" -> { if (d.scheduleDay == null) { d.scheduleDay = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "bpSys" -> { if (d.bpSys == null) { d.bpSys = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "bpDia" -> { if (d.bpDia == null) { d.bpDia = value; d.fieldSource.put(field, "groq"); return true; } }
                 default -> { }
             }
         } catch (Exception ignored) { }
@@ -109,11 +117,20 @@ public class ExtractionService {
         if (!j.hasNonNull(field)) return false;
         try {
             double value = j.get(field).asDouble();
+            if (!Double.isFinite(value)) return false;
+            boolean inRange = switch (field) {
+                case "tempF" -> value >= 90 && value <= 110;
+                case "weightKg" -> value >= 0.5 && value <= 250;
+                case "hb" -> value >= 1 && value <= 25;
+                case "sugar" -> value >= 10 && value <= 1000;
+                default -> false;
+            };
+            if (!inRange) return false;
             switch (field) {
-                case "tempF" -> { if (d.tempF == null) { d.tempF = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "weightKg" -> { if (d.weightKg == null) { d.weightKg = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "hb" -> { if (d.hb == null) { d.hb = value; d.fieldSource.put(field, "grok"); return true; } }
-                case "sugar" -> { if (d.sugar == null) { d.sugar = value; d.fieldSource.put(field, "grok"); return true; } }
+                case "tempF" -> { if (d.tempF == null) { d.tempF = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "weightKg" -> { if (d.weightKg == null) { d.weightKg = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "hb" -> { if (d.hb == null) { d.hb = value; d.fieldSource.put(field, "groq"); return true; } }
+                case "sugar" -> { if (d.sugar == null) { d.sugar = value; d.fieldSource.put(field, "groq"); return true; } }
                 default -> { }
             }
         } catch (Exception ignored) { }

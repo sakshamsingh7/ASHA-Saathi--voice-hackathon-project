@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Optional fallback for the handful of sentences the on-device rules cannot
+ * Optional Groq LLM fallback for the handful of sentences the deterministic rules cannot
  * read: heavy code-switching, an unusual phrasing, a name the romaniser
  * mangles. The app never requires this, never calls it unless a key is
  * present, and its answer is treated as untrusted raw text, exactly like a
@@ -73,9 +73,9 @@ public class GrokAssist {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
-    public GrokAssist(@Value("${grok.api-key:}") String apiKey,
-                       @Value("${grok.model:grok-2-latest}") String model,
-                       @Value("${grok.base-url:https://api.x.ai/v1/chat/completions}") String baseUrl) {
+    public GrokAssist(@Value("${groq.api-key:}") String apiKey,
+                       @Value("${groq.llm-model:openai/gpt-oss-20b}") String model,
+                       @Value("${groq.llm-base-url:https://api.groq.com/openai/v1/chat/completions}") String baseUrl) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
         this.model = model;
         this.baseUrl = baseUrl;
@@ -87,8 +87,8 @@ public class GrokAssist {
 
     public String status() {
         return enabled()
-                ? "Grok fallback on (model " + model + "). Used only when the on-device rules leave fields blank."
-                : "Grok fallback off (no GROK_API_KEY set). Everything runs on-device.";
+                ? "Groq LLM on (" + model + "); used only to fill uncertain or missing fields. Clinical flags remain rule-based."
+                : "Groq LLM off (no GROQ_API_KEY set); deterministic extraction and clinical rules remain available.";
     }
 
     /** Never throws. A failure here just means the app keeps what the rules already found. */
@@ -98,7 +98,10 @@ public class GrokAssist {
             Map<String, Object> payload = Map.of(
                     "model", model,
                     "temperature", 0,
-                    "max_tokens", 400,
+                    "max_completion_tokens", 1200,
+                    "reasoning_effort", "low",
+                    "reasoning_format", "hidden",
+                    "response_format", Map.of("type", "json_object"),
                     "messages", List.of(
                             Map.of("role", "system", "content", SYSTEM_PROMPT),
                             Map.of("role", "user", "content",
