@@ -67,6 +67,13 @@ public class VoiceParser {
         SYMPTOMS.put("convulsion", new String[]{"bachche ko daura", "convulsion", "aakadi ye"});
         SYMPTOMS.put("cold_to_touch", new String[]{"thanda", "thandaa", "cold to touch", "badan thanda", "gar thand", "anga thanda"});
 
+        // --- name cues for Indian full-name patterns ---
+        // "mina varma ke ghar" → capture "mina" via pass-2 cue regex already;
+        // but "mina varma ke ghara" produces mina as first token and varma
+        // second — these should both be caught by pass-2 "ke ghar" pattern
+        // which captures EVERYTHING before "ke ghar" up to the first space.
+        // If pass-2 only gets "mina" we keep surname in notes not as separate field.
+
         // --- TB presumptive symptoms: NTEP case definition ---
         SYMPTOMS.put("cough_2weeks", new String[]{"do hafte se khansi", "khansi do hafte", "lambi khansi", "persistent cough", "cough for two weeks", "khasi kai dinon se", "hafton se khasi"});
         SYMPTOMS.put("haemoptysis", new String[]{"khoon ki khansi", "khoon wali khansi", "blood in cough", "khoon aata khansi", "blood in sputum", "balgam mein khoon"});
@@ -420,8 +427,27 @@ public class VoiceParser {
         }
 
         // Pass 2: the shape of the sentence, across all three languages.
+        // The ke-ghar pattern tries two-word capture first (first+last name),
+        // strips a leading stopword if present ("aaj rekha" → "Rekha"),
+        // then falls back to single-word capture for the remaining patterns.
+
+        // Pattern A: TWO words before "ke ghar/ghara" (handles full names)
+        Matcher twoWord = Pattern.compile(
+                "([a-z]{3,})\\s+([a-z]{3,})\\s+(?:ke ghar|ka ghar|ki ghar|ghara)"
+        ).matcher(t);
+        if (twoWord.find()) {
+            String g1 = twoWord.group(1), g2 = twoWord.group(2);
+            // If the first word is a stop-word ("aaj rekha ke ghar") keep only second.
+            String candidate = STOPWORDS.contains(g1) ? g2 : (g1 + " " + g2);
+            candidate = candidate.trim();
+            if (!STOPWORDS.contains(candidate.split(" ")[0]) && candidate.length() >= 3) {
+                acceptNewName(d, candidate, "new-from-sentence");
+                return;
+            }
+        }
+
         String[] cues = {
-                "([a-z]{3,})\\s+(?:ke ghar|ka ghar|ki ghar)",
+                "([a-z]{3,})\\s+(?:ke ghar|ka ghar|ki ghar|ghara)",
                 "([a-z]{3,})(?:chya|cya|cha|chi)\\s+(?:ghar|ghari)",
                 "([a-z]{3,})\\s+(?:ki delivery|ko dekha|ki jaanch|ki janch|ko goli)",
                 "(?:visited|met|saw|checked)\\s+([a-z]{3,})",
@@ -705,8 +731,18 @@ public class VoiceParser {
         return false;
     }
 
+    /** Capitalises each word so "mina varma" → "Mina Varma". */
     private static String capitalise(String s) {
-        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        if (s.isEmpty()) return s;
+        String[] words = s.split(" ");
+        StringBuilder out = new StringBuilder();
+        for (String w : words) {
+            if (!w.isEmpty()) {
+                if (out.length() > 0) out.append(' ');
+                out.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+            }
+        }
+        return out.toString();
     }
 
     /** Levenshtein distance, used only for name matching. */
